@@ -1,5 +1,6 @@
 "use client";
 import ActivityLog from "./ActivityLog";
+import ShareList from "./ShareList";
 import ListShares from "./ListShares";
 import { listHistory } from "@/lib/list-history";
 import AdminReservation from "./AdminReservation";
@@ -382,9 +383,6 @@ export default function Admin({
     a.download = "la-hotte-humbert-carnet.json";
     a.click();
     URL.revokeObjectURL(url);
-  }
-  function shareLink(l: GiftList) {
-    return location.origin + "/l/" + l.share_token;
   }
   const selectedProposals = data.proposals.filter((p) =>
     selected.includes(p.id),
@@ -1718,71 +1716,7 @@ export default function Admin({
       )}
       {modal === "share" && currentList && (
         <Modal title="Partager cette liste" close={() => setModal("")}>
-          <p>Les invités ouvrent uniquement cette liste, sans compte.</p>
-          <button
-            onClick={async () => {
-              await navigator.clipboard.writeText(shareLink(currentList));
-              setNotice("Lien copié");
-            }}
-          >
-            Copier le lien
-          </button>
-          <form
-            onSubmit={async (e) => {
-              e.preventDefault();
-              const f = new FormData(e.currentTarget),
-                name = String(f.get("name")),
-                channel = String(f.get("channel")),
-                destination = String(f.get("destination"));
-              const r = await actions.recordShare(
-                currentList.id,
-                name,
-                channel,
-              );
-              if (!r.ok) {
-                setNotice(r.error);
-                return;
-              }
-              const message = `Bonjour ${name}, je t’invite à voir la liste « ${currentList.name} » sur La Hotte Humbert ✨ ${shareLink(currentList)}`;
-              const url =
-                channel === "whatsapp"
-                  ? "https://wa.me/?text=" + encodeURIComponent(message)
-                  : channel === "gmail"
-                    ? "https://mail.google.com/mail/?view=cm&to=" +
-                      encodeURIComponent(destination) +
-                      "&su=" +
-                      encodeURIComponent(currentList.name) +
-                      "&body=" +
-                      encodeURIComponent(message)
-                    : "sms:" +
-                      encodeURIComponent(destination) +
-                      "?body=" +
-                      encodeURIComponent(message);
-              window.location.assign(url);
-              refresh();
-            }}
-          >
-            <label>
-              À qui ?<input name="name" required maxLength={100} />
-            </label>
-            <label>
-              Mode de partage
-              <select name="channel">
-                <option value="whatsapp">WhatsApp</option>
-                <option value="gmail">Gmail</option>
-                <option value="sms">SMS</option>
-              </select>
-            </label>
-            <label>
-              Email ou téléphone, facultatif
-              <input name="destination" />
-            </label>
-            <button>Envoyer le lien ↗</button>
-          </form>
-          <small>
-            Le canal s’ouvre avec le texte préparé. Vous confirmez l’envoi dans
-            ce canal.
-          </small>
+          <ShareList key={currentList.id} currentList={currentList} data={data} refresh={refresh} />
         </Modal>
       )}
       {(modal === "archive" || modal === "bulk") && (

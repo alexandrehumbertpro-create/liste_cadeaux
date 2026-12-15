@@ -252,6 +252,8 @@ try {
     ),
   );
 
+  await db.query(await readFile(new URL("../supabase/migrations/202610250003_list_links.sql", import.meta.url), "utf8"));
+
   await check(
     "La migration conserve les anciens changements et partages avec leur date et leur auteur",
     async () => {
@@ -307,6 +309,19 @@ try {
   };
   let priv = await make("private"),
     pub = await make();
+  await check("Un lien limité filtre la lecture, les réservations et les questions", async () => {
+    const link = async (id) => (await db.query(
+      "insert into list_links(list_id,person_ids) values($1,array[$2::uuid]) returning link_token",
+      [list.id, id],
+    )).rows[0].link_token;
+    const visible = await link(recipient);
+    const hidden = await link(randomUUID());
+    const gifts = async (token) => (await db.query("select shared_list($1) data", [token])).rows[0].data.gifts;
+    assert.deepEqual((await gifts(visible)).map(g => g.id), [pub]);
+    assert.deepEqual(await gifts(hidden), []);
+    await assert.rejects(db.query("select reserve_gift($1,$2,'Test','test@example.test',null)", [hidden,pub]), /gift_unavailable/);
+    await assert.rejects(db.query("select submit_gift_question($1,$2,'Test','test@example.test','Quelle couleur ?')", [hidden,pub]), /gift_unavailable/);
+  });
   const ideaPriv = (
     await db.query("select idea_id from proposals where id=$1", [priv])
   ).rows[0].idea_id;

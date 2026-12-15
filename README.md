@@ -143,3 +143,7 @@ Appliquer `supabase/migrations/202610250002_guest_experience.sql` avant publicat
 « Poser une question » demande un nom, un email et un message (2 000 caractères maximum). Le serveur vérifie le lien de liste et l’accès public au cadeau, limite les demandes à cinq par dix minutes et adresse un seul email simultanément aux profils Alex et Elise, indépendamment de leurs préférences de notifications de réservation. L’envoi utilise le Gmail d’Alex et un en-tête Reply-To permet de répondre à l’invité. Aucun compte invité n’est nécessaire. L’interface distingue un email accepté par Gmail d’une question conservée en attente. Avant un réessai, le serveur vérifie que l’idée est encore partagée et que la liste est active.
 
 Vérification navigateur autonome, sans compte réel ni envoi d’email : `node scripts/browser-check-guest.mjs`. Le script démarre un serveur Next local et une API de fixtures avec des clés factices, contrôle les formats 320/390/1440 px, les tris, les sélections multiples, la fiche, le focus, la question et la réservation. Les captures locales sont enregistrées dans `/tmp/la-hotte-invites-*.png`.
+
+## Partager une sélection de personnes
+
+Appliquer `supabase/migrations/202610250003_list_links.sql` avant le déploiement. Dans « Partager », les personnes ayant des idées publiques actives sont cochées par défaut. Chaque lien conserve les personnes choisies et suit les modifications de leurs idées publiques. Les anciens liens et l’aperçu administrateur continuent de montrer toute la liste publique.

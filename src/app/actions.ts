@@ -390,6 +390,20 @@ export async function uploadImage(
     return { ok: false, error: message(e) };
   }
 }
+export async function createListLink(listId: string, ids: string[]): Promise<Result<string>> {
+  try {
+    await requireAdmin();
+    const { data, error } = await serviceClient().from("list_links").insert({
+      list_id: z.uuid().parse(listId),
+      person_ids: z.array(z.uuid()).min(1).parse(ids),
+    }).select("link_token").single();
+    if (error || !data?.link_token) throw new Error();
+    return { ok: true, data: data.link_token };
+  } catch {
+    return { ok: false, error: "Impossible de créer le lien. Réessayez." };
+  }
+}
+
 export async function recordShare(
   listId: string,
   name: string,
